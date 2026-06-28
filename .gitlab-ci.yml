@@ -1,0 +1,21 @@
+# GitLab CI pipeline for mlops-train-automation
+# Triggers the AWS Step Function training pipeline on every push.
+
+stages:
+  - train
+
+train-model:
+  stage: train
+  image: amazon/aws-cli:2.15.0
+  # Run only on push events to a branch (not on tags / merge request pipelines).
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "push"'
+  variables:
+    AWS_DEFAULT_REGION: $AWS_DEFAULT_REGION
+  script:
+    - echo "Starting Step Function execution for commit $CI_COMMIT_SHORT_SHA"
+    - >
+      aws stepfunctions start-execution
+      --state-machine-arn "$STATE_MACHINE_ARN"
+      --name "train-$(date +%s)"
+      --input "{\"source\":\"gitlab-ci\",\"commit\":\"$CI_COMMIT_SHORT_SHA\"}"

@@ -1,0 +1,14 @@
+# Secrets — never commit
+.env
+*.tfvars
+
+# Python cache
+__pycache__/
+*.pyc
+
+# Terraform local state & cache
+terraform/.terraform/
+terraform/.terraform.lock.hcl
+*.tfstate
+*.tfstate.*
+crash.log
